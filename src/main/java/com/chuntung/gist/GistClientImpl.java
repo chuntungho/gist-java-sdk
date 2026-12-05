@@ -1,6 +1,7 @@
 package com.chuntung.gist;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.chuntung.gist.exception.GistException;
 import com.chuntung.gist.model.CreateGistRequest;
 import com.chuntung.gist.model.Gist;
@@ -249,7 +250,7 @@ class GistClientImpl implements GistClient {
             var collectionType = objectMapper.getTypeFactory()
                     .constructCollectionType(List.class, elementClass);
             return objectMapper.readValue(response.body(), collectionType);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new GistException("Failed to deserialize response", e);
         }
     }
@@ -259,7 +260,7 @@ class GistClientImpl implements GistClient {
         checkStatus(response);
         try {
             return objectMapper.readValue(response.body(), clazz);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new GistException("Failed to deserialize response", e);
         }
     }
@@ -327,7 +328,7 @@ class GistClientImpl implements GistClient {
     private String serialize(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new GistException("Failed to serialize request body", e);
         }
     }

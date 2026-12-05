@@ -1,7 +1,8 @@
 package com.chuntung.gist;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.chuntung.gist.exception.GistException;
 import com.chuntung.gist.model.CreateGistRequest;
 import com.chuntung.gist.model.Gist;
@@ -31,8 +32,9 @@ class GistClientTest {
 
     private HttpClient mockHttpClient;
     private GistClient client;
-    private final ObjectMapper mapper = new ObjectMapper()
-            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private final ObjectMapper mapper = JsonMapper.builder()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .build();
 
     private static final String GIST_ID = "abc123";
     private static final String GIST_JSON = """
@@ -614,6 +616,14 @@ class GistClientTest {
         when(mockHttpClient.send(any(), any())).thenThrow(new IOException("connection refused"));
 
         assertThrows(GistException.class, () -> client.getGist(GIST_ID));
+    }
+
+    @Test
+    void invalidJson_throwsGistException() throws Exception {
+        stubResponse(200, "not-valid-json");
+
+        GistException ex = assertThrows(GistException.class, () -> client.getGist(GIST_ID));
+        assertTrue(ex.getMessage().contains("Failed to deserialize response"));
     }
 
     // --- builder ---
